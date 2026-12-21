@@ -13,7 +13,7 @@ import ToolLayout from '../../components/ToolLayout';
 import FileDropzone from '../../components/FileDropzone';
 import NoticeBox from '../../components/NoticeBox';
 import { getFriendlyErrorMessage, readFileAsUint8Array } from '../../utils/file';
-import { loadPdfDocument } from '../../utils/pdfjs';
+import { destroyPdfDocument, loadPdfDocument } from '../../utils/pdfjs';
 
 function ReaderPageCanvas({ pdfDoc, pageNumber, scale, registerRef, isMatchPage }) {
   const wrapRef = useRef(null);
@@ -211,7 +211,7 @@ export default function ReaderTool() {
   useEffect(() => {
     return () => {
       if (pdfDocRef.current) {
-        pdfDocRef.current.destroy();
+        destroyPdfDocument(pdfDocRef.current);
         pdfDocRef.current = null;
       }
     };
@@ -229,7 +229,7 @@ export default function ReaderTool() {
       const doc = await loadPdfDocument(bytes);
 
       if (pdfDocRef.current) {
-        await pdfDocRef.current.destroy();
+        await destroyPdfDocument(pdfDocRef.current);
       }
       pdfDocRef.current = doc;
       setPdfDoc(doc);

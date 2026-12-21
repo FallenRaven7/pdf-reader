@@ -11,7 +11,12 @@ import {
   readFileAsUint8Array,
   stripExtension,
 } from '../../utils/file';
-import { loadPdfDocument, renderPageToBlob, renderPageToDataUrl } from '../../utils/pdfjs';
+import {
+  destroyPdfDocument,
+  loadPdfDocument,
+  renderPageToBlob,
+  renderPageToDataUrl,
+} from '../../utils/pdfjs';
 
 export default function PdfToImagesTool() {
   const [fileInfo, setFileInfo] = useState(null);
@@ -64,7 +69,7 @@ export default function PdfToImagesTool() {
     } catch (err) {
       if (gen === genRef.current) setError(getFriendlyErrorMessage(err));
     } finally {
-      if (pdfDoc) await pdfDoc.destroy();
+      await destroyPdfDocument(pdfDoc);
       if (gen === genRef.current) setLoadingThumbs(false);
     }
   };
@@ -91,7 +96,7 @@ export default function PdfToImagesTool() {
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
-      if (pdfDoc) await pdfDoc.destroy();
+      await destroyPdfDocument(pdfDoc);
       setExporting(false);
     }
   };
@@ -129,7 +134,7 @@ export default function PdfToImagesTool() {
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
-      if (pdfDoc) await pdfDoc.destroy();
+      await destroyPdfDocument(pdfDoc);
       setExporting(false);
     }
   };

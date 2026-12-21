@@ -15,15 +15,28 @@ export async function loadPdfDocument(bytes) {
   return loadingTask.promise;
 }
 
+export async function destroyPdfDocument(pdfDoc) {
+  if (!pdfDoc) return;
+  try {
+    if (typeof pdfDoc.destroy === 'function') {
+      await pdfDoc.destroy();
+    } else if (typeof pdfDoc.loadingTask?.destroy === 'function') {
+      await pdfDoc.loadingTask.destroy();
+    } else if (typeof pdfDoc.cleanup === 'function') {
+      await pdfDoc.cleanup();
+    }
+  } catch {
+    // Ignore errors during PDF.js teardown
+  }
+}
+
 export async function getPdfPageCount(bytes) {
   let pdf = null;
   try {
     pdf = await loadPdfDocument(bytes);
     return pdf.numPages;
   } finally {
-    if (pdf) {
-      await pdf.destroy();
-    }
+    await destroyPdfDocument(pdf);
   }
 }
 

@@ -11,7 +11,7 @@ import {
   readFileAsUint8Array,
   stripExtension,
 } from '../../utils/file';
-import { loadPdfDocument, renderPageToDataUrl } from '../../utils/pdfjs';
+import { destroyPdfDocument, loadPdfDocument, renderPageToDataUrl } from '../../utils/pdfjs';
 
 export default function RotateTool() {
   const [fileInfo, setFileInfo] = useState(null);
@@ -64,7 +64,7 @@ export default function RotateTool() {
         setError(getFriendlyErrorMessage(err));
       }
     } finally {
-      if (pdfDoc) await pdfDoc.destroy();
+      await destroyPdfDocument(pdfDoc);
       if (gen === loadGenRef.current) setLoading(false);
     }
   };

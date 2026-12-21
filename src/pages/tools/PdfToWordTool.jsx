@@ -11,7 +11,7 @@ import {
   readFileAsUint8Array,
   stripExtension,
 } from '../../utils/file';
-import { loadPdfDocument } from '../../utils/pdfjs';
+import { destroyPdfDocument, loadPdfDocument } from '../../utils/pdfjs';
 
 function groupPageItemsIntoBlocks(items) {
   const cleanItems = items
@@ -203,7 +203,7 @@ export default function PdfToWordTool() {
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
-      if (pdfDoc) await pdfDoc.destroy();
+      await destroyPdfDocument(pdfDoc);
       setProcessing(false);
     }
   };

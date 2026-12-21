@@ -10,7 +10,7 @@ import {
   readFileAsUint8Array,
   stripExtension,
 } from '../../utils/file';
-import { loadPdfDocument } from '../../utils/pdfjs';
+import { destroyPdfDocument, loadPdfDocument } from '../../utils/pdfjs';
 
 function extractReadablePageText(items) {
   const sorted = items
@@ -98,7 +98,7 @@ export default function PdfToTextTool() {
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
-      if (pdfDoc) await pdfDoc.destroy();
+      await destroyPdfDocument(pdfDoc);
       setProcessing(false);
     }
   };

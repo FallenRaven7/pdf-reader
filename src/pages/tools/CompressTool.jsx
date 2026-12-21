@@ -12,7 +12,12 @@ import {
   readFileAsUint8Array,
   stripExtension,
 } from '../../utils/file';
-import { getPdfPageCount, loadPdfDocument, renderPageToBlob } from '../../utils/pdfjs';
+import {
+  destroyPdfDocument,
+  getPdfPageCount,
+  loadPdfDocument,
+  renderPageToBlob,
+} from '../../utils/pdfjs';
 
 const PRESETS = {
   high: { label: 'High Quality', scale: 1.5, quality: 0.85 },
@@ -99,7 +104,7 @@ export default function CompressTool() {
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
-      if (srcDoc) await srcDoc.destroy();
+      await destroyPdfDocument(srcDoc);
       setProcessing(false);
     }
   };

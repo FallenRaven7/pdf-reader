@@ -12,7 +12,7 @@ import {
   readFileAsUint8Array,
   stripExtension,
 } from '../../utils/file';
-import { loadPdfDocument, renderPageToDataUrl } from '../../utils/pdfjs';
+import { destroyPdfDocument, loadPdfDocument, renderPageToDataUrl } from '../../utils/pdfjs';
 
 const STROKE_COLORS = [
   { id: '#0f172a', label: 'Black' },
@@ -73,7 +73,7 @@ export default function SignTool() {
       } catch (err) {
         if (!cancelled) setError(getFriendlyErrorMessage(err));
       } finally {
-        if (doc) await doc.destroy();
+        await destroyPdfDocument(doc);
       }
     }
 
@@ -117,7 +117,7 @@ export default function SignTool() {
     } catch (err) {
       if (gen === genRef.current) setError(getFriendlyErrorMessage(err));
     } finally {
-      if (doc) await doc.destroy();
+      await destroyPdfDocument(doc);
       if (gen === genRef.current) setLoading(false);
     }
   };
