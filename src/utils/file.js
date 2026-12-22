@@ -1,3 +1,5 @@
+import { getFiltersForFilename, isDesktop, saveBytesDesktop } from './desktop';
+
 export function formatBytes(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB'];
@@ -6,7 +8,12 @@ export function formatBytes(bytes) {
   return `${value >= 100 || idx === 0 ? value.toFixed(0) : value.toFixed(2)} ${units[idx]}`;
 }
 
-export function downloadBlob(blob, filename) {
+export async function downloadBlob(blob, filename) {
+  if (isDesktop) {
+    const buffer = await blob.arrayBuffer();
+    return saveBytesDesktop(new Uint8Array(buffer), filename, getFiltersForFilename(filename));
+  }
+
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -18,11 +25,16 @@ export function downloadBlob(blob, filename) {
   setTimeout(() => {
     URL.revokeObjectURL(url);
   }, 1500);
+  return { saved: true };
 }
 
-export function downloadBytes(bytes, filename, mimeType = 'application/pdf') {
+export async function downloadBytes(bytes, filename, mimeType = 'application/pdf') {
+  if (isDesktop) {
+    return saveBytesDesktop(bytes, filename, getFiltersForFilename(filename));
+  }
+
   const blob = new Blob([bytes], { type: mimeType });
-  downloadBlob(blob, filename);
+  return downloadBlob(blob, filename);
 }
 
 export async function readFileAsUint8Array(file) {

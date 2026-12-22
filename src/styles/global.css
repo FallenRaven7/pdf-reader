@@ -1204,3 +1204,74 @@ button {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-soft);
 }
+
+/* Desktop Offline badge & Toast */
+.desktop-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.desktop-toast-stack {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: min(380px, calc(100vw - 2rem));
+}
+
+.desktop-toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.desktop-toast-error {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+
+.desktop-toast-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.desktop-toast-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.desktop-toast-detail {
+  margin-top: 0.15rem;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+
+.desktop-toast-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 0.2rem;
+  border-radius: 6px;
+}
+
+.desktop-toast-close:hover {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}

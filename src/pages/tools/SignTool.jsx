@@ -13,6 +13,7 @@ import {
   stripExtension,
 } from '../../utils/file';
 import { destroyPdfDocument, loadPdfDocument, renderPageToDataUrl } from '../../utils/pdfjs';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 const STROKE_COLORS = [
   { id: '#0f172a', label: 'Black' },
@@ -335,14 +336,22 @@ export default function SignTool() {
       page.drawImage(embedded, drawOpts);
       const outBytes = await pdfDoc.save();
       const outName = `${stripExtension(fileInfo?.name || 'document')}-signed.pdf`;
-      downloadBytes(outBytes, outName);
-      setSuccessMsg(`Stamped signature onto page ${selectedPage} and saved ${outName}.`);
+      const res = await downloadBytes(outBytes, outName);
+      if (res?.saved) {
+        setSuccessMsg(`Stamped signature onto page ${selectedPage} and saved ${outName}.`);
+      }
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
       setSaving(false);
     }
   };
+
+  useDesktopPdfTool({
+    onFile: (file) => handlePdfSelected([file]),
+    onSave: pdfBytes && !saving ? handleStampAndDownload : null,
+    onSaveAs: pdfBytes && !saving ? handleStampAndDownload : null,
+  });
 
   return (
     <ToolLayout toolId="sign">

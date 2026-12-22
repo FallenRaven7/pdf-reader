@@ -1,10 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
-import { FileText, LayoutGrid } from 'lucide-react';
+import { FileText, HardDrive, LayoutGrid } from 'lucide-react';
+import { useDesktop } from '../context/desktopStore';
 import ThemeToggle from './ThemeToggle';
 
 export default function Navbar() {
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const { isDesktop, appInfo } = useDesktop();
 
   return (
     <header className="navbar">
@@ -16,7 +18,15 @@ export default function Navbar() {
             </span>
             <span>DailyPDF</span>
           </Link>
-          <span className="brand-tagline">Free Private Browser PDF Tools</span>
+          <span className="brand-tagline">
+            {isDesktop ? 'Desktop PDF Reader & Toolkit' : 'Free Private Browser PDF Tools'}
+          </span>
+          {isDesktop && (
+            <span className="desktop-badge" title="Running offline on Windows">
+              <HardDrive size={12} />
+              <span>Desktop Offline{appInfo?.version ? ` v${appInfo.version}` : ''}</span>
+            </span>
+          )}
         </div>
 
         <nav className="navbar-actions" aria-label="Primary navigation">

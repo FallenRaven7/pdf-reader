@@ -12,6 +12,7 @@ import {
   stripExtension,
 } from '../../utils/file';
 import { getPdfPageCount } from '../../utils/pdfjs';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 const POSITIONS = [
   { id: 'top-left', label: 'Top Left' },
@@ -103,14 +104,22 @@ export default function PageNumbersTool() {
       const outBytes = await pdfDoc.save();
       setProgress(100);
       const outName = `${stripExtension(fileInfo?.name || 'document')}-numbered.pdf`;
-      downloadBytes(outBytes, outName);
-      setSuccessMsg(`Added page numbers to ${outName}.`);
+      const res = await downloadBytes(outBytes, outName);
+      if (res?.saved) {
+        setSuccessMsg(`Added page numbers to ${outName}.`);
+      }
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
       setProcessing(false);
     }
   };
+
+  useDesktopPdfTool({
+    onFile: (file) => handleFileSelected([file]),
+    onSave: pdfBytes && !processing ? handleApply : null,
+    onSaveAs: pdfBytes && !processing ? handleApply : null,
+  });
 
   const sampleText = formatLabel(
     Number(startNumber) || 1,

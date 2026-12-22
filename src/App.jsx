@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { DesktopProvider } from './context/DesktopContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
@@ -15,29 +16,36 @@ import SignTool from './pages/tools/SignTool';
 import PdfToWordTool from './pages/tools/PdfToWordTool';
 import PdfToTextTool from './pages/tools/PdfToTextTool';
 
+const Router =
+  typeof window !== 'undefined' && window.location.protocol === 'file:'
+    ? HashRouter
+    : BrowserRouter;
+
 export default function App() {
   return (
-    <BrowserRouter>
-      <Navbar />
-      <main className="app-main">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/reader" element={<ReaderTool />} />
-          <Route path="/merge" element={<MergeTool />} />
-          <Route path="/split" element={<SplitTool />} />
-          <Route path="/rotate" element={<RotateTool />} />
-          <Route path="/images-to-pdf" element={<ImagesToPdfTool />} />
-          <Route path="/pdf-to-images" element={<PdfToImagesTool />} />
-          <Route path="/compress" element={<CompressTool />} />
-          <Route path="/watermark" element={<WatermarkTool />} />
-          <Route path="/page-numbers" element={<PageNumbersTool />} />
-          <Route path="/sign" element={<SignTool />} />
-          <Route path="/pdf-to-word" element={<PdfToWordTool />} />
-          <Route path="/pdf-to-text" element={<PdfToTextTool />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-      <Footer />
-    </BrowserRouter>
+    <Router>
+      <DesktopProvider>
+        <Navbar />
+        <main className="app-main">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/reader" element={<ReaderTool />} />
+            <Route path="/merge" element={<MergeTool />} />
+            <Route path="/split" element={<SplitTool />} />
+            <Route path="/rotate" element={<RotateTool />} />
+            <Route path="/images-to-pdf" element={<ImagesToPdfTool />} />
+            <Route path="/pdf-to-images" element={<PdfToImagesTool />} />
+            <Route path="/compress" element={<CompressTool />} />
+            <Route path="/watermark" element={<WatermarkTool />} />
+            <Route path="/page-numbers" element={<PageNumbersTool />} />
+            <Route path="/sign" element={<SignTool />} />
+            <Route path="/pdf-to-word" element={<PdfToWordTool />} />
+            <Route path="/pdf-to-text" element={<PdfToTextTool />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+        <Footer />
+      </DesktopProvider>
+    </Router>
   );
 }

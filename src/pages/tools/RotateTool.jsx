@@ -12,6 +12,7 @@ import {
   stripExtension,
 } from '../../utils/file';
 import { destroyPdfDocument, loadPdfDocument, renderPageToDataUrl } from '../../utils/pdfjs';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 export default function RotateTool() {
   const [fileInfo, setFileInfo] = useState(null);
@@ -103,14 +104,22 @@ export default function RotateTool() {
 
       const outBytes = await doc.save();
       const outName = `${stripExtension(fileInfo?.name || 'document')}-rotated.pdf`;
-      downloadBytes(outBytes, outName);
-      setSuccessMsg(`Saved rotated PDF as ${outName}.`);
+      const res = await downloadBytes(outBytes, outName);
+      if (res?.saved) {
+        setSuccessMsg(`Saved rotated PDF as ${outName}.`);
+      }
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
       setSaving(false);
     }
   };
+
+  useDesktopPdfTool({
+    onFile: (file) => handleFileSelected([file]),
+    onSave: pdfBytes && !saving ? handleExport : null,
+    onSaveAs: pdfBytes && !saving ? handleExport : null,
+  });
 
   return (
     <ToolLayout toolId="rotate">

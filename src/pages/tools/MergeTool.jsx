@@ -12,6 +12,7 @@ import {
   readFileAsUint8Array,
 } from '../../utils/file';
 import { getPdfPageCount } from '../../utils/pdfjs';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 export default function MergeTool() {
   const [items, setItems] = useState([]);
@@ -91,16 +92,24 @@ export default function MergeTool() {
       const mergedBytes = await mergedPdf.save();
       setProgress(100);
       const safeName = (outputName.trim() || 'merged.pdf').replace(/\.pdf$/i, '') + '.pdf';
-      downloadBytes(mergedBytes, safeName);
-      setSuccessMsg(
-        `Merged ${items.length} files (${mergedPdf.getPageCount()} total pages) into ${safeName}.`
-      );
+      const res = await downloadBytes(mergedBytes, safeName);
+      if (res?.saved) {
+        setSuccessMsg(
+          `Merged ${items.length} files (${mergedPdf.getPageCount()} total pages) into ${safeName}.`
+        );
+      }
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
       setProcessing(false);
     }
   };
+
+  useDesktopPdfTool({
+    onMultipleFiles: handleFilesSelected,
+    onSave: items.length >= 2 && !processing ? handleMerge : null,
+    onSaveAs: items.length >= 2 && !processing ? handleMerge : null,
+  });
 
   const totalPages = items.reduce((sum, item) => sum + item.pageCount, 0);
 

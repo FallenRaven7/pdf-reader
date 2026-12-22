@@ -14,6 +14,7 @@ import {
   stripExtension,
 } from '../../utils/file';
 import { getPdfPageCount } from '../../utils/pdfjs';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 /**
  * Renders text (including Bengali, emojis, and full Unicode) onto a transparent
@@ -229,14 +230,22 @@ export default function WatermarkTool() {
       const outBytes = await pdfDoc.save();
       setProgress(100);
       const outName = `${stripExtension(fileInfo?.name || 'document')}-watermarked.pdf`;
-      downloadBytes(outBytes, outName);
-      setSuccessMsg(`Watermark applied and downloaded as ${outName}.`);
+      const res = await downloadBytes(outBytes, outName);
+      if (res?.saved) {
+        setSuccessMsg(`Watermark applied and saved as ${outName}.`);
+      }
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
       setProcessing(false);
     }
   };
+
+  useDesktopPdfTool({
+    onFile: (file) => handlePdfSelected([file]),
+    onSave: pdfBytes && !processing ? handleApplyWatermark : null,
+    onSaveAs: pdfBytes && !processing ? handleApplyWatermark : null,
+  });
 
   return (
     <ToolLayout toolId="watermark">

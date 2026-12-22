@@ -18,6 +18,7 @@ import {
   loadPdfDocument,
   renderPageToBlob,
 } from '../../utils/pdfjs';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 const PRESETS = {
   high: { label: 'High Quality', scale: 1.5, quality: 0.85 },
@@ -112,6 +113,12 @@ export default function CompressTool() {
   const reductionPct = result
     ? Math.round(((result.originalSize - result.compressedSize) / result.originalSize) * 100)
     : 0;
+
+  useDesktopPdfTool({
+    onFile: (file) => handleFileSelected([file]),
+    onSave: result ? () => downloadBytes(result.bytes, result.filename) : null,
+    onSaveAs: result ? () => downloadBytes(result.bytes, result.filename) : null,
+  });
 
   return (
     <ToolLayout toolId="compress">

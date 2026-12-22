@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
+  FolderOpen,
   Maximize2,
   PanelLeft,
   RotateCcw,
+  Save,
   Search,
   ZoomIn,
   ZoomOut,
@@ -12,8 +14,15 @@ import {
 import ToolLayout from '../../components/ToolLayout';
 import FileDropzone from '../../components/FileDropzone';
 import NoticeBox from '../../components/NoticeBox';
+import { useDesktop } from '../../context/desktopStore';
+import {
+  desktopPayloadToFile,
+  saveBytesDesktop,
+  writePdfDirectDesktop,
+} from '../../utils/desktop';
 import { getFriendlyErrorMessage, readFileAsUint8Array } from '../../utils/file';
 import { destroyPdfDocument, loadPdfDocument } from '../../utils/pdfjs';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 function ReaderPageCanvas({ pdfDoc, pageNumber, scale, registerRef, isMatchPage }) {
   const wrapRef = useRef(null);
@@ -184,7 +193,10 @@ function SidebarThumbnail({ pdfDoc, pageNumber, active, onSelect }) {
 }
 
 export default function ReaderTool() {
+  const { isDesktop, externalPdf, consumeExternalPdf } = useDesktop();
   const [fileInfo, setFileInfo] = useState(null);
+  const [pdfBytes, setPdfBytes] = useState(null);
+  const [desktopPath, setDesktopPath] = useState(null);
   const [pdfDoc, setPdfDoc] = useState(null);
   const [numPages, setNumPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
@@ -217,7 +229,7 @@ export default function ReaderTool() {
     };
   }, []);
 
-  const handleFile = async (files) => {
+  const handleFile = useCallback(async (files) => {
     const file = files[0];
     if (!file) return;
     setError('');
@@ -233,6 +245,8 @@ export default function ReaderTool() {
       }
       pdfDocRef.current = doc;
       setPdfDoc(doc);
+      setPdfBytes(bytes);
+      setDesktopPath(file.desktopPath || null);
       setNumPages(doc.numPages);
       setCurrentPage(1);
       setPageInput('1');
@@ -250,7 +264,50 @@ export default function ReaderTool() {
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     }
+  }, []);
+
+  useEffect(() => {
+    if (externalPdf?.file) {
+      const item = consumeExternalPdf();
+      if (item?.file) {
+        queueMicrotask(() => {
+          handleFile([item.file]);
+        });
+      }
+    }
+  }, [externalPdf, consumeExternalPdf, handleFile]);
+
+  const handleNativeOpen = async () => {
+    if (!isDesktop) return;
+    const res = await window.dailyPdfDesktop.openPdf();
+    if (!res?.canceled) {
+      const file = desktopPayloadToFile(res);
+      if (file) await handleFile([file]);
+    }
   };
+
+  const handleSaveDirect = async () => {
+    if (!pdfBytes || !fileInfo) return;
+    if (desktopPath) {
+      await writePdfDirectDesktop(desktopPath, pdfBytes, fileInfo.name);
+    } else {
+      await handleSaveAs();
+    }
+  };
+
+  const handleSaveAs = async () => {
+    if (!pdfBytes || !fileInfo) return;
+    const res = await saveBytesDesktop(pdfBytes, fileInfo.name);
+    if (res?.saved && res.path) {
+      setDesktopPath(res.path);
+    }
+  };
+
+  useDesktopPdfTool({
+    onFile: (file) => handleFile([file]),
+    onSave: pdfBytes ? handleSaveDirect : null,
+    onSaveAs: pdfBytes ? handleSaveAs : null,
+  });
 
   const jumpToPage = useCallback(
     (target) => {
@@ -371,6 +428,28 @@ export default function ReaderTool() {
         <div className="reader-shell">
           <div className="reader-toolbar">
             <div className="row-wrap">
+              {isDesktop && (
+                <>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    onClick={handleNativeOpen}
+                    title="Open PDF (Ctrl+O)"
+                  >
+                    <FolderOpen size={16} />
+                    <span>Open</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    onClick={handleSaveAs}
+                    title="Save As (Ctrl+Shift+S)"
+                  >
+                    <Save size={16} />
+                    <span>Save As</span>
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 className="icon-btn"

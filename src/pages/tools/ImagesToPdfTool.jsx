@@ -11,6 +11,7 @@ import {
   getFriendlyErrorMessage,
   normalizeImageToBytes,
 } from '../../utils/file';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 const PAGE_SIZES = {
   fit: null,
@@ -163,14 +164,21 @@ export default function ImagesToPdfTool() {
       const outBytes = await pdfDoc.save();
       setProgress(100);
       const safeName = (outputName.trim() || 'images.pdf').replace(/\.pdf$/i, '') + '.pdf';
-      downloadBytes(outBytes, safeName);
-      setSuccessMsg(`Converted ${images.length} image(s) into ${safeName}.`);
+      const res = await downloadBytes(outBytes, safeName);
+      if (res?.saved) {
+        setSuccessMsg(`Converted ${images.length} image(s) into ${safeName}.`);
+      }
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
       setProcessing(false);
     }
   };
+
+  useDesktopPdfTool({
+    onSave: images.length > 0 && !processing ? handleExport : null,
+    onSaveAs: images.length > 0 && !processing ? handleExport : null,
+  });
 
   return (
     <ToolLayout toolId="images-to-pdf">

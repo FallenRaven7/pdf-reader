@@ -11,6 +11,7 @@ import {
   stripExtension,
 } from '../../utils/file';
 import { destroyPdfDocument, loadPdfDocument } from '../../utils/pdfjs';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 function extractReadablePageText(items) {
   const sorted = items
@@ -114,12 +115,18 @@ export default function PdfToTextTool() {
     }
   };
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!extractedText) return;
     const blob = new Blob([extractedText], { type: 'text/plain;charset=utf-8' });
     const outName = `${stripExtension(fileInfo?.name || 'document')}.txt`;
-    downloadBlob(blob, outName);
+    await downloadBlob(blob, outName);
   };
+
+  useDesktopPdfTool({
+    onFile: (file) => handleFileSelected([file]),
+    onSave: extractedText ? handleDownload : null,
+    onSaveAs: extractedText ? handleDownload : null,
+  });
 
   return (
     <ToolLayout toolId="pdf-to-text">

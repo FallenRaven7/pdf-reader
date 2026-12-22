@@ -12,6 +12,7 @@ import {
   stripExtension,
 } from '../../utils/file';
 import { destroyPdfDocument, loadPdfDocument } from '../../utils/pdfjs';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 function groupPageItemsIntoBlocks(items) {
   const cleanItems = items
@@ -199,7 +200,7 @@ export default function PdfToWordTool() {
       setOutputName(outName);
       setStats({ pages: pdfDoc.numPages, paragraphs: totalParagraphs });
       setProgress(100);
-      downloadBlob(blob, outName);
+      await downloadBlob(blob, outName);
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
@@ -207,6 +208,12 @@ export default function PdfToWordTool() {
       setProcessing(false);
     }
   };
+
+  useDesktopPdfTool({
+    onFile: (file) => handleFileSelected([file]),
+    onSave: docxBlob ? () => downloadBlob(docxBlob, outputName) : null,
+    onSaveAs: docxBlob ? () => downloadBlob(docxBlob, outputName) : null,
+  });
 
   return (
     <ToolLayout toolId="pdf-to-word">

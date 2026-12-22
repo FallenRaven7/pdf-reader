@@ -17,6 +17,7 @@ import {
   renderPageToBlob,
   renderPageToDataUrl,
 } from '../../utils/pdfjs';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 export default function PdfToImagesTool() {
   const [fileInfo, setFileInfo] = useState(null);
@@ -138,6 +139,12 @@ export default function PdfToImagesTool() {
       setExporting(false);
     }
   };
+
+  useDesktopPdfTool({
+    onFile: (file) => handleFileSelected([file]),
+    onSave: thumbs.length > 0 && !exporting ? () => downloadAllZip() : null,
+    onSaveAs: thumbs.length > 0 && !exporting ? () => downloadAllZip() : null,
+  });
 
   return (
     <ToolLayout toolId="pdf-to-images">

@@ -1,6 +1,6 @@
-# DailyPDF — Free Private PDF Tools
+# DailyPDF — Desktop PDF Reader & Toolkit
 
-DailyPDF is a 100% client-side, privacy-first PDF toolkit built with React and Vite. Every PDF operation runs locally in your browser—no files are ever uploaded to a server.
+DailyPDF is a 100% offline, privacy-first PDF Reader & Toolkit available both as a **Windows 11 Desktop App** (`.exe` installer and portable `.exe`) and as a **client-side web app** on Vercel. Every operation runs locally on your device—no files are ever uploaded to any server.
 
 ## Included Tools (12)
 
@@ -17,23 +17,36 @@ DailyPDF is a 100% client-side, privacy-first PDF toolkit built with React and V
 11. **PDF to Word (`/pdf-to-word`)** — Convert text-based PDFs into `.docx` documents with basic heading detection and page breaks.
 12. **PDF to Text (`/pdf-to-text`)** — Extract readable plain text page-by-page with one-click copy or `.txt` download.
 
-## Local Development
+## Windows Desktop App (Electron)
 
+### Desktop Features
+- **100% Offline**: Runs locally via Electron with zero external network dependencies.
+- **Native File Dialogs & Shortcuts**: `Ctrl+O` (Open PDF), `Ctrl+S` (Save directly to opened local PDF or Save As), `Ctrl+Shift+S` (Save As), plus status toast with **Show in Folder**.
+- **Windows Explorer Integration**: Registered `.pdf` file association and single-instance handling so double-clicking a `.pdf` opens directly in the Reader.
+
+### Run Desktop Dev Mode
 ```bash
 npm install
-npm run dev
+npm run electron:dev
 ```
+*(Note: If running from an IDE terminal that sets `ELECTRON_RUN_AS_NODE=1`, clear that variable before running Electron.)*
 
-Build for production:
+### Build Windows `.exe` Installers
+```bash
+npm run dist:win
+```
+Outputs inside `release/`:
+- `DailyPDF Setup 1.0.0.exe` (NSIS installer with custom install directory, Desktop & Start Menu shortcuts)
+- `DailyPDF 1.0.0.exe` (Standalone portable Windows executable)
+
+## Web / Vercel Deployment
 
 ```bash
-npm run build
-npm run preview
+npm run dev      # Local Vite dev server
+npm run build    # Production web build (dist/)
+npm run lint     # Run oxlint checks
 ```
 
-## Deploy to Vercel
-
-`vercel.json` is preconfigured with SPA rewrites so all routes refresh cleanly.
-
-- **Option 1 (CLI):** Run `npx vercel --prod` from the project root after logging in.
-- **Option 2 (Git):** Push this repository to GitHub and import it on [Vercel](https://vercel.com/new) (Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`).
+`vercel.json` is preconfigured with SPA rewrites so all routes refresh cleanly:
+- **CLI**: `npx vercel --prod`
+- **Git**: Push to GitHub and import on [Vercel](https://vercel.com/new) (Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`).

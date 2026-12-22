@@ -24,6 +24,7 @@ import {
   stripExtension,
 } from '../../utils/file';
 import { destroyPdfDocument, loadPdfDocument, renderPageToDataUrl } from '../../utils/pdfjs';
+import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
 export default function SplitTool() {
   const [fileInfo, setFileInfo] = useState(null);
@@ -188,8 +189,10 @@ export default function SplitTool() {
       setProgress(100);
       const base = stripExtension(fileInfo?.name || 'document');
       const suffix = mode === 'selected' ? 'selected' : 'remaining';
-      downloadBytes(outBytes, `${base}-${suffix}.pdf`);
-      setSuccessMsg(`Exported ${subset.length} page(s) to ${base}-${suffix}.pdf.`);
+      const res = await downloadBytes(outBytes, `${base}-${suffix}.pdf`);
+      if (res?.saved) {
+        setSuccessMsg(`Exported ${subset.length} page(s) to ${base}-${suffix}.pdf.`);
+      }
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
@@ -229,16 +232,24 @@ export default function SplitTool() {
 
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       setProgress(100);
-      downloadBlob(zipBlob, `${base}-split-pages.zip`);
-      setSuccessMsg(
-        `Created ZIP archive with ${listToSplit.length} individual PDF file(s).`
-      );
+      const res = await downloadBlob(zipBlob, `${base}-split-pages.zip`);
+      if (res?.saved) {
+        setSuccessMsg(
+          `Created ZIP archive with ${listToSplit.length} individual PDF file(s).`
+        );
+      }
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     } finally {
       setProcessing(false);
     }
   };
+
+  useDesktopPdfTool({
+    onFile: (file) => handleFileSelected([file]),
+    onSave: pdfBytes && !processing ? () => downloadSubset('selected') : null,
+    onSaveAs: pdfBytes && !processing ? () => downloadSubset('selected') : null,
+  });
 
   const selectedCount = pages.filter((p) => p.selected).length;
 

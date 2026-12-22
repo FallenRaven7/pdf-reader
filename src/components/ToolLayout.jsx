@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Lock } from 'lucide-react';
+import { useDesktop } from '../context/desktopStore';
 import { getToolById } from '../data/tools';
 
 export default function ToolLayout({ toolId, children }) {
   const tool = getToolById(toolId);
   const Icon = tool?.icon;
+  const { isDesktop } = useDesktop();
 
   return (
     <section className="stack-lg">
@@ -31,7 +33,9 @@ export default function ToolLayout({ toolId, children }) {
 
             <div className="privacy-badge">
               <Lock size={13} />
-              <span>100% Client-Side • Zero Uploads</span>
+              <span>
+                {isDesktop ? 'Desktop Offline • Zero Uploads' : '100% Client-Side • Zero Uploads'}
+              </span>
             </div>
           </div>
         )}
