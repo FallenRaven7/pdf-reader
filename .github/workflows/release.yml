@@ -1,0 +1,52 @@
+name: Build & Release Windows Desktop
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint code
+        run: npm run lint
+
+      - name: Build Windows executables
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run dist:win
+
+      - name: Publish GitHub Release with .exe assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $pkgVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v$pkgVersion" }
+          $exeFiles = Get-ChildItem release/*.exe | ForEach-Object { $_.FullName }
+          if (-not $exeFiles) {
+            throw "No .exe files found in release/"
+          }
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $exeFiles --clobber
+          } else {
+            gh release create $tag $exeFiles --title "DailyPDF $tag" --notes "Offline Windows 11 Desktop PDF Reader & Toolkit (NSIS Installer & Portable .exe)."
+          }
