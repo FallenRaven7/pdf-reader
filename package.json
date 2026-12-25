@@ -1,7 +1,7 @@
 {
   "name": "dailypdf",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "DailyPDF — Offline Desktop PDF Reader & Toolkit",
   "author": "DailyPDF",
   "type": "module",

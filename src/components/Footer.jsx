@@ -1,8 +1,14 @@
+import { useLocation } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { useDesktop } from '../context/desktopStore';
 
 export default function Footer() {
   const { isDesktop, appInfo } = useDesktop();
+  const location = useLocation();
+
+  if (location.pathname === '/reader') {
+    return null;
+  }
 
   return (
     <footer className="footer">

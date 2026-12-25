@@ -1,0 +1,593 @@
+/* Acrobat-inspired PDF Reader Workspace */
+.acrobat-workspace {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 64px);
+  min-height: 540px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: -1.25rem;
+  margin-bottom: -3rem;
+  background: var(--bg-page);
+  border-top: 1px solid var(--border);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .acrobat-workspace {
+    margin-top: -2rem;
+    margin-bottom: -4rem;
+  }
+}
+
+/* Top Tabs & Action Strip */
+.acrobat-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem 0;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.acrobat-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 210px;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px 10px 0 0;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.acrobat-tab:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.acrobat-tab.active {
+  background: var(--bg-page);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.acrobat-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acrobat-tab-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 0.1rem;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.acrobat-tab-close:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.acrobat-dirty-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.acrobat-menubar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.acrobat-menu-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.acrobat-menu-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.acrobat-menu-pill:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.acrobat-menu-pill.active {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--accent);
+}
+
+.acrobat-search-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+}
+
+.acrobat-search-input {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  width: 150px;
+  outline: none;
+}
+
+/* Main 3-Column Studio Body */
+.acrobat-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Left "All tools" Panel */
+.acrobat-left-panel {
+  width: 224px;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .acrobat-left-panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 30;
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.acrobat-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.acrobat-tools-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.acrobat-tool-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background-color 0.14s, color 0.14s;
+}
+
+.acrobat-tool-link:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+/* Center Stage */
+.acrobat-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #1a1f29;
+  overflow: hidden;
+}
+
+[data-theme='light'] .acrobat-stage {
+  background: #cbd5e1;
+}
+
+.acrobat-scroll-area {
+  flex: 1;
+  overflow: auto;
+  padding: 1.25rem 3.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .acrobat-scroll-area {
+    padding: 0.85rem 0.65rem 4.5rem;
+  }
+}
+
+/* Floating Left Vertical Annotation Toolbar */
+.acrobat-float-rail {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.9rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.32rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-md);
+}
+
+.acrobat-rail-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  transition: background-color 0.14s, color 0.14s;
+}
+
+.acrobat-rail-btn:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.acrobat-rail-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.acrobat-rail-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.acrobat-rail-divider {
+  width: 20px;
+  height: 1px;
+  background: var(--border);
+  margin: 0.15rem 0;
+}
+
+.acrobat-color-popover {
+  position: absolute;
+  left: 52px;
+  top: 0.9rem;
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+  font-size: 0.78rem;
+}
+
+/* Floating Quick Page Actions (Right of Canvas) */
+.acrobat-quick-actions {
+  position: absolute;
+  right: 1rem;
+  top: 1.25rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Bottom-Right Floating Page & Zoom Pill */
+.acrobat-bottom-pill {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.35rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--bg-surface) 95%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-md);
+}
+
+.acrobat-page-pill-input {
+  width: 38px;
+  padding: 0.2rem 0.15rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.acrobat-page-total {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Right Drawer & Edge Icon Rail */
+.acrobat-right-drawer {
+  width: 245px;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .acrobat-right-drawer {
+    position: absolute;
+    right: 42px;
+    top: 0;
+    bottom: 0;
+    z-index: 30;
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.acrobat-right-rail {
+  width: 42px;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.6rem 0;
+  gap: 0.45rem;
+}
+
+/* Document Page Frame + TextLayer + Annotations */
+.acrobat-page-frame {
+  position: relative;
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.acrobat-page-frame canvas {
+  display: block;
+}
+
+/* PDF.js TextLayer alignment */
+.acrobat-page-frame .textLayer {
+  color-scheme: only light;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+  z-index: 2;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.acrobat-page-frame .textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+}
+
+.acrobat-page-frame .textLayer > :not(.markedContent),
+.acrobat-page-frame .textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.acrobat-page-frame .textLayer .markedContent {
+  display: contents;
+}
+
+.acrobat-page-frame .textLayer ::selection {
+  background: rgba(56, 189, 248, 0.35);
+  color: transparent;
+}
+
+.acrobat-page-frame .textLayer .pdf-search-hit {
+  background: rgba(250, 204, 21, 0.45);
+  border-radius: 2px;
+}
+
+.acrobat-page-frame .textLayer .pdf-search-hit.active-hit {
+  background: rgba(249, 115, 22, 0.6);
+  outline: 2px solid #ea580c;
+}
+
+.acrobat-annotation-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.acrobat-annotation-layer.interactive {
+  pointer-events: auto;
+}
+
+.acrobat-note-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: #f59e0b;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.acrobat-text-ann {
+  position: absolute;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-weight: 600;
+  white-space: pre-wrap;
+  line-height: 1.25;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.acrobat-text-ann:hover,
+.acrobat-note-pin:hover {
+  outline: 2px solid var(--accent);
+}
+
+.acrobat-inline-editor {
+  position: absolute;
+  z-index: 10;
+  min-width: 190px;
+  padding: 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  pointer-events: auto;
+}
+
+/* Outline / Bookmarks list */
+.outline-item-btn {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 0.42rem 0.55rem;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.outline-item-btn:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+/* Clean PDF Print Mode */
+@media print {
+  .navbar,
+  .footer,
+  .acrobat-tabbar,
+  .acrobat-menubar,
+  .acrobat-left-panel,
+  .acrobat-float-rail,
+  .acrobat-color-popover,
+  .acrobat-quick-actions,
+  .acrobat-bottom-pill,
+  .acrobat-right-drawer,
+  .acrobat-right-rail,
+  .desktop-toast-stack {
+    display: none !important;
+  }
+
+  .app-main,
+  .acrobat-workspace,
+  .acrobat-body,
+  .acrobat-stage,
+  .acrobat-scroll-area {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    border: none !important;
+  }
+
+  .acrobat-page-frame {
+    box-shadow: none !important;
+    margin: 0 auto 12px !important;
+    break-inside: avoid;
+    page-break-after: always;
+  }
+}
