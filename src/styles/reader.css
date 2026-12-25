@@ -222,12 +222,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: #1a1f29;
+  background: var(--canvas-bg);
   overflow: hidden;
-}
-
-[data-theme='light'] .acrobat-stage {
-  background: #cbd5e1;
 }
 
 .acrobat-scroll-area {

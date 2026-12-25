@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { PDFDocument, degrees } from 'pdf-lib';
 import {
   ChevronDown,
@@ -46,6 +46,7 @@ import {
   stripExtension,
 } from '../../utils/file';
 import { applyReaderEditsToPdf } from '../../utils/pdfAnnotations';
+import { addRecentFile } from '../../utils/recentFiles';
 import { destroyPdfDocument, loadPdfDocument } from '../../utils/pdfjs';
 import { useDesktopPdfTool } from '../../utils/useDesktopPdfTool';
 
@@ -87,6 +88,8 @@ async function extractOutlineItems(pdfDoc) {
 }
 
 export default function ReaderTool() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { isDesktop, externalPdf, consumeExternalPdf } = useDesktop();
   const [tabs, setTabs] = useState([]);
   const [activeTabId, setActiveTabId] = useState(null);
@@ -181,6 +184,13 @@ export default function ReaderTool() {
       setPageInput('1');
       setSearchMatches([]);
       setTotalMatches(0);
+
+      addRecentFile({
+        name: file.name,
+        size: file.size,
+        pageCount: pdfDoc.numPages,
+        desktopPath: file.desktopPath || null,
+      });
     } catch (err) {
       setError(getFriendlyErrorMessage(err));
     }
@@ -208,6 +218,26 @@ export default function ReaderTool() {
       }
     }
   }, [externalPdf, consumeExternalPdf, openFileAsTab]);
+
+  useEffect(() => {
+    const requestedPath = location.state?.desktopPath;
+    if (!isDesktop || !requestedPath) return;
+    let cancelled = false;
+    window.dailyPdfDesktop
+      .readPdf(requestedPath)
+      .then((payload) => {
+        if (cancelled) return;
+        const file = desktopPayloadToFile(payload);
+        if (file) openFileAsTab(file);
+        navigate('/reader', { replace: true, state: null });
+      })
+      .catch((err) => {
+        if (!cancelled) setError(getFriendlyErrorMessage(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isDesktop, location.state, navigate, openFileAsTab]);
 
   const closeTab = async (tabId, e) => {
     e?.stopPropagation();

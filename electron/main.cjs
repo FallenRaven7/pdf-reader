@@ -124,7 +124,7 @@ function createWindow() {
     height: 820,
     minWidth: 900,
     minHeight: 600,
-    backgroundColor: '#0b0f17',
+    backgroundColor: '#1e1e1e',
     title: 'DailyPDF — Desktop PDF Reader & Toolkit',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
